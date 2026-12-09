@@ -1,0 +1,1 @@
+# MediCare uses Python 3 standard library modules only (sqlite3, http.server, urllib).

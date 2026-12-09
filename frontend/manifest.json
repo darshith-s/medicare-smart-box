@@ -1,0 +1,9 @@
+{
+  "name": "MediCare Smart Medicine Box",
+  "short_name": "MediCare",
+  "description": "Smart IoT medicine adherence, automatic stock monitoring, and guardian alert application.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f8fb",
+  "theme_color": "#0d7c75"
+}

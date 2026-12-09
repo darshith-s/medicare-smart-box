@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d7c75" />
+  <title>MediCare — Smart Medicine Box</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Auth View -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="brand-icon">+</div>
+        <div>
+          <h1>MediCare</h1>
+          <p class="subtitle">Smart Medicine Box &amp; Stock Monitor</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-auth-tab="login">Sign In</button>
+        <button type="button" class="tab-btn" data-auth-tab="register">Create Account</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>
+          <span>Email</span>
+          <input type="email" id="login-email" required placeholder="patient@medicare.app" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+
+        <div class="demo-box">
+          <p class="demo-label">Quick Demo Access</p>
+          <div class="demo-actions">
+            <button type="button" id="demo-patient-btn" class="btn btn-outline btn-sm">Patient Demo (Arjun)</button>
+            <button type="button" id="demo-guardian-btn" class="btn btn-outline btn-sm">Guardian Demo (Meera)</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <label>
+          <span>Full Name</span>
+          <input type="text" id="reg-name" required placeholder="Dr. Priya Nair" />
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" id="reg-email" required placeholder="name@example.com" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="reg-password" required placeholder="Minimum 6 characters" />
+        </label>
+        <label>
+          <span>Account Role</span>
+          <select id="reg-role">
+            <option value="patient">Patient (Box Owner)</option>
+            <option value="guardian">Guardian (Caregiver)</option>
+          </select>
+        </label>
+        <label id="reg-patient-email-wrap" class="hidden">
+          <span>Patient Email to Monitor</span>
+          <input type="email" id="reg-patient-email" placeholder="patient@medicare.app" />
+        </label>
+        <label id="reg-telegram-wrap" class="hidden">
+          <span>Caretaker Telegram Chat ID (Optional)</span>
+          <input type="text" id="reg-telegram-chat-id" placeholder="e.g. 123456789" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+      <p id="auth-error" class="error-text hidden"></p>
+      <div class="about-footer">
+        <strong>About MediCare</strong>
+        <p class="muted" style="margin-top:4px;">Smart Medicine Box with Automatic Stock Monitoring, Dose Reminders &amp; Telegram Caretaker Alerts.</p>
+        <p class="about-makers">Made by <strong>Ibbani, Darshith, Surya sagar, Monika</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated App Shell -->
+  <section id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-icon small">+</div>
+        <div>
+          <strong class="topbar-title">MediCare</strong>
+          <span id="user-badge" class="role-pill">Patient</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" id="about-nav-btn" class="btn btn-ghost btn-sm">About</button>
+        <button type="button" id="enable-push-btn" class="btn btn-ghost btn-sm" title="Enable mobile push notifications">
+          Push Alerts
+        </button>
+        <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- Patient Views -->
+      <div id="patient-views" class="hidden">
+        <!-- View 1: Today & Adherence -->
+        <section id="view-today" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>Today's Schedule</h2>
+              <p class="muted">Medication adherence &amp; automatic box sync</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="box-connection-pill" class="status-pill online">Box Online</span>
+              <button type="button" id="add-schedule-btn" class="btn btn-primary btn-sm">+ Add Schedule</button>
+            </div>
+          </div>
+          <div id="today-reminder-banner" class="reminder-banner hidden"></div>
+          <div id="today-refill-banner" class="alert-banner hidden"></div>
+          <div id="schedule-list" class="card-stack"></div>
+
+          <h3 class="sub-heading">Recent Dose Activity</h3>
+          <div id="dose-log-list" class="card-stack"></div>
+        </section>
+
+        <!-- View 2: Medicine Stock Dashboard -->
+        <section id="view-stock" class="tab-panel hidden">
+          <div class="section-header">
+            <div>
+              <h2>Medicine Stock Dashboard</h2>
+              <p class="muted">Live compartment inventory &amp; refill reminders</p>
+            </div>
+            <button type="button" id="add-compartment-btn" class="btn btn-primary btn-sm">+ Add Compartment</button>
+          </div>
+
+          <div id="stock-kpi-grid" class="kpi-grid"></div>
+          <div id="needs-refill-strip" class="refill-strip hidden"></div>
+          <div id="compartment-grid" class="card-grid"></div>
+
+          <div class="section-header compact">
+            <h3>Refill History</h3>
+          </div>
+          <div id="patient-refill-history" class="card-stack"></div>
+        </section>
+
+        <!-- View 3: Dose Reminders & Stock Notifications -->
+        <section id="view-alerts" class="tab-panel hidden">
+          <div class="section-header">
+            <div>
+              <h2>Notifications &amp; Reminders</h2>
+              <p class="muted">Tablet dose reminders, low-stock &amp; empty alerts</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="patient-telegram-btn" class="btn btn-primary btn-sm">Caretaker Telegram Bot</button>
+              <button type="button" id="patient-ack-all-btn" class="btn btn-outline btn-sm">Acknowledge All</button>
+            </div>
+          </div>
+          <div id="patient-notifications-list" class="card-stack"></div>
+        </section>
+
+        <!-- View 4: Hardware & ESP32 Simulator -->
+        <section id="view-hardware" class="tab-panel hidden">
+          <div class="section-header">
+            <div>
+              <h2>Smart Medicine Box (ESP32)</h2>
+              <p class="muted">HX711 load cells, LCD, LEDs, buzzer &amp; offline sync</p>
+            </div>
+          </div>
+
+          <div class="hardware-panel card">
+            <div class="hw-lcd-row">
+              <div class="lcd-screen">
+                <div class="lcd-label">16x2 I2C LCD DISPLAY</div>
+                <div id="hw-lcd-1" class="lcd-line">C1 Metformin: 18</div>
+                <div id="hw-lcd-2" class="lcd-line">Next: 08:00 PM Dose</div>
+              </div>
+              <div class="hw-controls">
+                <div class="hw-meta">
+                  <span>Device: <strong id="hw-device-uid">MEDBOX-ESP32-001</strong></span>
+                  <span>Wi-Fi: <strong id="hw-wifi-ssid">Sharma_Home_WiFi</strong></span>
+                  <span>Offline Queue: <strong id="hw-offline-count">0</strong> events</span>
+                </div>
+                <div class="btn-row">
+                  <button type="button" id="hw-buzz-btn" class="btn btn-outline btn-sm">Test Buzzer</button>
+                  <button type="button" id="hw-stop-buzz-btn" class="btn btn-ghost btn-sm">Silence</button>
+                  <button type="button" id="hw-toggle-wifi-btn" class="btn btn-warning btn-sm">Disconnect Wi-Fi</button>
+                  <button type="button" id="hw-sync-offline-btn" class="btn btn-primary btn-sm hidden">Reconnect &amp; Sync</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Load Cell (HX711) Telemetry Simulator</h3>
+            <p class="muted">Simulate physical tablet removal/addition, lid-open guard, and offline buffering.</p>
+            <div class="sim-grid">
+              <label>
+                <span>Compartment</span>
+                <select id="sim-compartment-select"></select>
+              </label>
+              <label>
+                <span>Lid State (Reed Switch)</span>
+                <select id="sim-lid-select">
+                  <option value="closed">Closed (Settled Weight Valid)</option>
+                  <option value="open">Open (Ignore Weight Jitter)</option>
+                </select>
+              </label>
+              <label>
+                <span>Simulated Scale Weight (g)</span>
+                <input type="number" step="0.01" min="0" id="sim-weight-input" />
+              </label>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="sim-take-one-btn" class="btn btn-primary btn-sm">-1 Tablet (Sensor)</button>
+              <button type="button" id="sim-send-weight-btn" class="btn btn-outline btn-sm">Send Weight Reading</button>
+              <button type="button" id="sim-empty-btn" class="btn btn-danger btn-sm">Empty Compartment (0g)</button>
+            </div>
+          </div>
+
+          <h3 class="sub-heading">Recent Sensor &amp; Stock Audit Events</h3>
+          <div id="stock-events-list" class="card-stack"></div>
+        </section>
+      </div>
+
+      <!-- Guardian Views -->
+      <div id="guardian-views" class="hidden">
+        <div class="guardian-hero card">
+          <div>
+            <span class="eyebrow">Guardian Caregiver Console</span>
+            <h2 id="guardian-patient-name">Monitoring Patient</h2>
+            <p class="muted" id="guardian-patient-meta">Separate missed-dose &amp; low-stock alert channels</p>
+          </div>
+          <div id="guardian-kpi-pills" class="guardian-pills"></div>
+        </div>
+
+        <div class="guardian-tabs">
+          <button type="button" class="g-tab-btn active" data-g-tab="missed">
+            Missed Medicine Alerts <span id="badge-missed" class="count-badge">0</span>
+          </button>
+          <button type="button" class="g-tab-btn" data-g-tab="stock">
+            Stock &amp; Refill Alerts <span id="badge-stock" class="count-badge">0</span>
+          </button>
+          <button type="button" class="g-tab-btn" data-g-tab="inventory">
+            Compartment Stock &amp; Refills
+          </button>
+          <button type="button" class="g-tab-btn" data-g-tab="telegram">
+            Telegram Bot
+          </button>
+        </div>
+
+        <section id="g-panel-missed" class="g-panel">
+          <div class="section-header compact">
+            <h3>Missed Medicine Confirmation Alerts</h3>
+            <button type="button" id="g-ack-missed-btn" class="btn btn-outline btn-sm">Acknowledge All Missed</button>
+          </div>
+          <div id="g-missed-list" class="card-stack"></div>
+        </section>
+
+        <section id="g-panel-stock" class="g-panel hidden">
+          <div class="section-header compact">
+            <h3>Medicine Low-Stock &amp; Empty Alerts</h3>
+            <button type="button" id="g-ack-stock-btn" class="btn btn-outline btn-sm">Acknowledge All Stock</button>
+          </div>
+          <div id="g-stock-alert-list" class="card-stack"></div>
+        </section>
+
+        <section id="g-panel-inventory" class="g-panel hidden">
+          <div class="section-header compact">
+            <h3>Patient Compartment Stock Levels</h3>
+          </div>
+          <div id="g-needs-refill-strip" class="refill-strip hidden"></div>
+          <div id="g-compartment-grid" class="card-grid"></div>
+          <h3 class="sub-heading">Refill History</h3>
+          <div id="g-refill-history" class="card-stack"></div>
+        </section>
+
+        <section id="g-panel-telegram" class="g-panel hidden">
+          <div class="card">
+            <div class="section-header compact" style="margin-top:0;">
+              <div>
+                <h3>Caretaker Telegram Bot Integration</h3>
+                <p class="muted">Automatically sends Missed Medicine, Low-Stock, and Empty Compartment alerts via your Telegram Bot.</p>
+              </div>
+              <span id="tg-status-pill" class="status-pill offline">Not Configured</span>
+            </div>
+            <form id="tg-settings-form" class="modal-form" style="margin-top:12px;">
+              <label>
+                <span>Telegram Bot Token (from @BotFather)</span>
+                <input type="password" id="tg-bot-token" placeholder="123456789:AA..." autocomplete="off" />
+              </label>
+              <label>
+                <span>Caretaker Telegram Chat ID</span>
+                <input type="text" id="tg-chat-id" placeholder="e.g. 987654321" />
+              </label>
+              <label style="flex-direction:row;align-items:center;gap:8px;">
+                <input type="checkbox" id="tg-enabled" checked style="width:auto;" />
+                <span>Enable automatic Telegram alerts to caretaker</span>
+              </label>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary btn-sm">Save Telegram Settings</button>
+                <button type="button" id="tg-test-btn" class="btn btn-outline btn-sm">Send Test Telegram Message</button>
+              </div>
+            </form>
+            <p id="tg-feedback" class="muted" style="margin-top:10px;"></p>
+          </div>
+
+          <h3 class="sub-heading">Telegram Delivery History</h3>
+          <div id="g-telegram-logs" class="card-stack"></div>
+        </section>
+      </div>
+
+      <section id="about-section" class="card about-section">
+        <span class="eyebrow">About</span>
+        <h3 style="margin:4px 0 6px;">MediCare — Smart Medicine Box</h3>
+        <p class="muted">IoT multi-compartment medicine storage box with load-cell stock monitoring, automatic low-stock &amp; empty alerts, patient tablet reminders, and Telegram caretaker notifications.</p>
+        <p class="about-makers">Made by <strong>Ibbani, Darshith, Surya sagar, Monika</strong></p>
+      </section>
+    </main>
+
+    <!-- Patient Mobile Bottom Nav -->
+    <nav id="patient-bottom-nav" class="bottom-nav hidden" aria-label="Primary navigation">
+      <button type="button" class="nav-btn active" data-nav="today">
+        <span>Today</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="stock">
+        <span>Stock</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="alerts">
+        <span>Alerts</span>
+        <span id="patient-alert-badge" class="nav-dot hidden">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="hardware">
+        <span>IoT Box</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Action</h3>
+        <button type="button" id="modal-close-btn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/guardian.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
